@@ -1,0 +1,6 @@
+# Gradle / Loom output (Minecraft jars, remapped mods, run dirs)
+.gradle/
+build/
+run/
+versions/*/build/
+versions/*/run/

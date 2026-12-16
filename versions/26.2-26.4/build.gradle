@@ -1,0 +1,18 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+apply from: rootProject.file('gradle/version.gradle')
+
+def glue = ['26.2': 'v26_2', '26.3': 'v26_3', '26.4': 'v26_4']
+glue.keySet().each { evaluationDependsOn(":versions:${it}") }
+
+tasks.named('jar') {
+    glue.each { mc, pkg ->
+        def output = project(":versions:${mc}").sourceSets.main.output
+        dependsOn output
+        from(output.classesDirs) {
+            include "dev/vcmod/mc/${pkg}/**"
+        }
+    }
+}

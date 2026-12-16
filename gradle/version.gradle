@@ -1,0 +1,83 @@
+
+def remap = pluginManager.hasPlugin('net.fabricmc.fabric-loom-remap')
+def javaVersion = (project.findProperty('java_version') ?: '21') as int
+def mcLabel = project.findProperty('mc_label') ?: project.minecraft_version
+def standalone = (project.findProperty('standalone_jar') ?: 'true').toBoolean()
+
+version = "${project.mod_version}+mc${mcLabel}"
+group = project.maven_group
+
+base {
+    archivesName = 'vcmod'
+}
+
+repositories {
+    mavenCentral()
+}
+
+def vcApiDir = rootProject.file(project.findProperty('vcapi_dir') ?: 'protocol')
+if (!new File(vcApiDir, 'codec/src/main/java/vcrelay/codec').isDirectory()) {
+    throw new GradleException("Can't find the relay protocol sources at ${vcApiDir}. Set vcapi_dir in gradle.properties.")
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir rootProject.file('core/src/main/java')
+            srcDir new File(vcApiDir, 'codec/src/main/java')
+            srcDir new File(vcApiDir, 'shim/src/main/java')
+            exclude 'vcrelay/shim/fabric/**', 'vcrelay/shim/mixin/**'
+        }
+        resources {
+            srcDir rootProject.file('core/src/main/resources')
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    if (remap) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    }
+    include(implementation("io.github.jaredmdobson:concentus:${project.concentus_version}"))
+}
+
+processResources {
+    def props = [
+            version             : project.version,
+            minecraft_dependency: project.minecraft_dependency,
+            mc_label            : mcLabel,
+            java_version        : javaVersion
+    ]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+if (standalone) {
+    tasks.register('collectJar', Copy) {
+        dependsOn ':cleanLibs'
+        def finalJar = tasks.named(remap ? 'remapJar' : 'jar')
+        from finalJar
+        into rootProject.layout.buildDirectory.dir('libs')
+        rename { "vcmod-${project.mod_version}-mc${mcLabel}.jar" }
+    }
+}
+
+tasks.register('printClasspath') {
+    def cp = sourceSets.main.compileClasspath
+    doLast {
+        println "CP=" + cp.asPath
+    }
+}
