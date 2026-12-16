@@ -117,3 +117,7 @@ access token never leaves your PC); proximity sent as bands, never coordinates; 
   talks to.
 - **[Concentus](https://github.com/jaredmdobson/concentus)**: the pure-Java Opus codec.
 - **[Fabric](https://fabricmc.net/)**: the mod loader and API.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
