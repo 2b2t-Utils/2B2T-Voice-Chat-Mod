@@ -324,7 +324,7 @@ public final class VoiceClient implements HudModel {
         stopLinkLocked();
         VcLog.LOG.info("voice for {} through {}", server, relayHost());
         LinkCallbacks callbacks = new LinkCallbacks();
-        link = new RelayLink(config.relay.relayUrl, server, clientVersion, callbacks);
+        link = new RelayLink(config.relay.relayUrl, server, clientVersion, callbacks, game.profileKeys());
         callbacks.owner = link;
         link.start();
         return link;
@@ -533,8 +533,12 @@ public final class VoiceClient implements HudModel {
                 },
                 (opus, sequence, whisper) -> {
                     VoiceConnection c = udp;
-                    if (c != null && inSession && authed(link)) {
-                        c.sendMic(opus, sequence, whisper);
+                    RelayLink l = link;
+                    if (c != null && inSession && authed(l)) {
+                        byte[] sealed = l.e2e().seal(sequence, whisper, opus); // only ever leaves end-to-end sealed
+                        if (sealed != null) {
+                            c.sendMic(sealed, sequence, whisper);
+                        }
                     }
                 },
                 info.codec(), info.mtuSize());
@@ -593,8 +597,13 @@ public final class VoiceClient implements HudModel {
             if (connection != udp || config.disabled || !authed(link)) {
                 return;
             }
-            if (packet instanceof VoicePacket.PlayerSound) {
-                playback.push(packet);
+            RelayLink l = link;
+            if (l != null && packet instanceof VoicePacket.PlayerSound sound) {
+                byte[] opus = l.e2e().open(sound.sender(), sound.sequence(), sound.whispering(), sound.opus());
+                if (opus != null) {
+                    playback.push(new VoicePacket.PlayerSound(sound.channelId(), sound.sender(), opus, sound.sequence(),
+                            sound.distance(), sound.whispering(), sound.category()));
+                }
             }
         }
 

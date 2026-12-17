@@ -2,6 +2,7 @@ package dev.vcmod;
 
 import dev.vcmod.audio.ListenerPose;
 import vcrelay.codec.ControlPayload;
+import vcrelay.shim.ProfileKeys;
 
 import java.util.List;
 import java.util.UUID;
@@ -22,4 +23,6 @@ public interface GameBridge {
     void chat(String text, boolean error);
 
     void actionBar(String text);
+
+    ProfileKeys profileKeys();
 }

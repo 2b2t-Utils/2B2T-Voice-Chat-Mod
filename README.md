@@ -15,14 +15,15 @@ so you need neither Simple Voice Chat nor anything else, and you hear the player
 
 ## Download
 
-Get the jar for your Minecraft version from [Releases](https://github.com/2b2t-Utils/2B2T-Voice-Chat-Mod/releases/latest).
+Get the jar for your Minecraft version from
+[Releases](https://github.com/2b2t-Utils/2B2T-Voice-Chat-Mod/releases/latest).
 
 | Jar | Minecraft | Java | Fabric API |
 |---|---|---|---|
-| `vcmod-0.1.0-mc1.21.1.jar` | 1.21.1 | 21 | 0.116.19 or newer |
-| `vcmod-0.1.0-mc1.21.4.jar` | 1.21.4 | 21 | 0.119.4 or newer |
-| `vcmod-0.1.0-mc1.21.11.jar` | 1.21.11 | 21 | 0.141.7 or newer |
-| `vcmod-0.1.0-mc26.2-26.4.jar` | 26.2, 26.3 and 26.4 | 25 | 0.161.2 / 0.169.4 / 0.169.4 or newer |
+| `vcmod-0.2.0-mc1.21.1.jar` | 1.21.1 | 21 | 0.116.19 or newer |
+| `vcmod-0.2.0-mc1.21.4.jar` | 1.21.4 | 21 | 0.119.4 or newer |
+| `vcmod-0.2.0-mc1.21.11.jar` | 1.21.11 | 21 | 0.141.7 or newer |
+| `vcmod-0.2.0-mc26.2-26.4.jar` | 26.2, 26.3 and 26.4 | 25 | 0.161.2 / 0.169.4 / 0.169.4 or newer |
 
 Plus Fabric Loader and a microphone. Don't install Simple Voice Chat, the Voice Chat Bridge or another 2b2tVC client
 next to it: Fabric refuses to load them together, since two clients logged into the relay as you kick each other.
@@ -34,6 +35,12 @@ next to it: Fabric refuses to load them together, since two clients logged into 
 2. Put the VC Mod jar for your version in `.minecraft/mods/`.
 3. Join 2b2t. Once you're on the main server (not the queue), chat shows `connected to voice relay 2b2tvc.fun` and
    you hear the players near you.
+
+Voice is end-to-end encrypted: the relay forwards audio it can't decode. This uses your account's Minecraft chat key, so
+if chat is turned off for your account (Microsoft account settings), nobody can hear you. The chat key only signs your
+voice identity, inside your game: all that's sent is its public half, the same one Minecraft already gives every server
+you join. Everyone needs a 2b2tVC client from after end-to-end voice (VC Mod 0.2.0, the Voice Chat Bridge 0.2.0, the
+Meteor addon 0.2.0 or the Rusher plugin 1.1.0); older ones can't connect to the relay any more.
 
 ## Using it
 
@@ -68,7 +75,7 @@ You need a JDK 25 (it also compiles the Java 21 jars). The first build downloads
 their mappings, so give it a few minutes.
 
 ```bash
-./gradlew build        # -> build/libs/vcmod-0.1.0-mc<minecraft>.jar, four jars
+./gradlew build        # -> build/libs/vcmod-0.2.0-mc<minecraft>.jar, four jars
 ```
 
 On Windows: `.\gradlew.bat build`.
@@ -84,8 +91,8 @@ protocol/               the relay protocol (codec + client core), copied from th
 gradle/version.gradle   shared build logic
 ```
 
-`protocol/` is a copy of the API's `codec/` and its Minecraft-free client core (`RelayLink`, `ShimConfig`,
-`ServerMatcher`, `SafeText`). When the API's protocol changes, copy those files over again.
+`protocol/` is a copy of the API's `codec/` and its Minecraft-free client core (`RelayLink`, `E2e`,
+`ProfileKeys`, `ShimConfig`, `ServerMatcher`, `SafeText`). When the API's protocol changes, copy those files over again.
 
 Opus is [Concentus](https://github.com/jaredmdobson/concentus) (pure Java), bundled in the jar. Audio goes through
 `javax.sound`, independent of the game's sound engine.
@@ -99,7 +106,9 @@ Arial from your system's font folder (nothing is bundled), with the vanilla font
 
 Everything the API's client core does against a hostile relay applies: validated, rate-limited relay messages; voice
 secrets only when asked for and only pointing at the relay; rationed Mojang logins bound to the relay's name (your
-access token never leaves your PC); proximity sent as bands, never coordinates; cleaned chat text. On top of that:
+access token never leaves your PC); proximity sent as bands, never coordinates; cleaned chat text; and end-to-end
+encrypted voice, so the relay only forwards audio it can't decode, your key goes only to the players your client sees
+in range, and every key is tied to a Mojang-signed account. On top of that:
 
 - voice lives and dies with the logged-in relay link: if the link drops, the UDP session and the microphone close on
   the next tick;
