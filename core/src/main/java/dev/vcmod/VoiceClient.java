@@ -272,6 +272,17 @@ public final class VoiceClient implements HudModel {
         return state != null ? state.name() : id.toString().substring(0, 8);
     }
 
+    // /vc debug: the whole readout in chat; the clock check follows a moment later
+    public void debug() {
+        RelayLink l = link;
+        if (l == null) {
+            game.chat("not connected to a voice relay right now (voice only runs on the servers in config/vcmod.properties)",
+                    true);
+            return;
+        }
+        l.debug(this::nameOf, game::chat);
+    }
+
     public UUID findPlayer(String name) {
         ListenerPose pose = game.listenerPose();
         if (pose != null) {

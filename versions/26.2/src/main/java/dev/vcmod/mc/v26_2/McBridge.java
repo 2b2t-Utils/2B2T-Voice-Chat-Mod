@@ -3,6 +3,7 @@ package dev.vcmod.mc.v26_2;
 import dev.vcmod.GameBridge;
 import dev.vcmod.audio.ListenerPose;
 import dev.vcmod.ui.VcTheme;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -156,6 +157,14 @@ final class McBridge implements GameBridge {
                 } catch (Exception e) {
                     return false;
                 }
+            }
+
+            @Override
+            public String missingKeyHint() {
+                return FabricLoader.getInstance().isModLoaded("nochatreports")
+                        ? "No Chat Reports is installed and keeps the game from having a chat key: remove it, or allow "
+                        + "chat signing for 2b2t in its settings, then rejoin"
+                        : null;
             }
         };
     }

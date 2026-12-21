@@ -176,6 +176,11 @@ public final class VcCommands {
                                 playerVolume(ctx, out, voice, StringArgumentType.getString(ctx, "player"),
                                         IntegerArgumentType.getInteger(ctx, "percent"))))));
 
+        root.then(LiteralArgumentBuilder.<S>literal("debug").executes(ctx -> {
+            voice.debug();
+            return 1;
+        }));
+
         root.then(LiteralArgumentBuilder.<S>literal("reconnect").executes(ctx -> {
             voice.reconnect();
             return ok(ctx, out, "reconnecting voice");

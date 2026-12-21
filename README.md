@@ -20,10 +20,10 @@ Get the jar for your Minecraft version from
 
 | Jar | Minecraft | Java | Fabric API |
 |---|---|---|---|
-| `vcmod-0.2.0-mc1.21.1.jar` | 1.21.1 | 21 | 0.116.19 or newer |
-| `vcmod-0.2.0-mc1.21.4.jar` | 1.21.4 | 21 | 0.119.4 or newer |
-| `vcmod-0.2.0-mc1.21.11.jar` | 1.21.11 | 21 | 0.141.7 or newer |
-| `vcmod-0.2.0-mc26.2-26.4.jar` | 26.2, 26.3 and 26.4 | 25 | 0.161.2 / 0.169.4 / 0.169.4 or newer |
+| `vcmod-0.2.1-mc1.21.1.jar` | 1.21.1 | 21 | 0.116.19 or newer |
+| `vcmod-0.2.1-mc1.21.4.jar` | 1.21.4 | 21 | 0.119.4 or newer |
+| `vcmod-0.2.1-mc1.21.11.jar` | 1.21.11 | 21 | 0.141.7 or newer |
+| `vcmod-0.2.1-mc26.2-26.4.jar` | 26.2, 26.3 and 26.4 | 25 | 0.161.2 / 0.169.4 / 0.169.4 or newer |
 
 Plus Fabric Loader and a microphone. Don't install Simple Voice Chat, the Voice Chat Bridge or another 2b2tVC client
 next to it: Fabric refuses to load them together, since two clients logged into the relay as you kick each other.
@@ -39,8 +39,10 @@ next to it: Fabric refuses to load them together, since two clients logged into 
 Voice is end-to-end encrypted: the relay forwards audio it can't decode. This uses your account's Minecraft chat key, so
 if chat is turned off for your account (Microsoft account settings), nobody can hear you. The chat key only signs your
 voice identity, inside your game: all that's sent is its public half, the same one Minecraft already gives every server
-you join. Everyone needs a 2b2tVC client from after end-to-end voice (VC Mod 0.2.0, the Voice Chat Bridge 0.2.0, the
-Meteor addon 0.2.0 or the Rusher plugin 1.1.0); older ones can't connect to the relay any more.
+you join. If No Chat Reports is installed, the mod says so in chat: remove it, or allow chat signing for 2b2t in its
+settings. `/vc debug` shows why voice works or doesn't, for you and for each player near you. Everyone needs a 2b2tVC
+client from after end-to-end voice (VC Mod 0.2.0, the Voice Chat Bridge 0.2.0, the Meteor addon 0.2.0 or the Rusher
+plugin 1.1.0); older ones can't connect to the relay any more.
 
 ## Using it
 
@@ -53,7 +55,7 @@ Meteor addon 0.2.0 or the Rusher plugin 1.1.0); older ones can't connect to the 
 
 `/vc` shows the status. Settings: `/vc mode ptt|voice`, `/vc threshold <dB>`, `/vc micgain <%>`, `/vc volume <%>`,
 `/vc mics`, `/vc mic <n>|default`, `/vc speakers`, `/vc speaker <n>|default`, `/vc directional on|off`,
-`/vc hud on|off|top_left|top_right|bottom_left|bottom_right`, `/vc font arial|vanilla`, `/vc reconnect`.
+`/vc hud on|off|top_left|top_right|bottom_left|bottom_right`, `/vc font arial|vanilla`, `/vc reconnect`, `/vc debug`.
 Per player: `/vc mute <player>`, `/vc unmute <player>`, `/vc playervolume <player> <0-200>`.
 
 Anything that makes your mic pick up more (open mic, a lower threshold, more mic gain, another microphone) first
@@ -75,7 +77,7 @@ You need a JDK 25 (it also compiles the Java 21 jars). The first build downloads
 their mappings, so give it a few minutes.
 
 ```bash
-./gradlew build        # -> build/libs/vcmod-0.2.0-mc<minecraft>.jar, four jars
+./gradlew build        # -> build/libs/vcmod-0.2.1-mc<minecraft>.jar, four jars
 ```
 
 On Windows: `.\gradlew.bat build`.
